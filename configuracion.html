@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración del Sistema</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .nav-active {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            color: white !important;
+        }
+        .nav-active span {
+            color: white !important;
+        }
+        .nav-active i {
+            color: white !important;
+        }
+        .nav-link:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .mobile-menu {
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        .mobile-menu.active {
+            transform: translateY(0);
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .config-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .config-section.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .config-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .config-section h3 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .config-section p {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .config-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .config-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52,152,219,0.3);
+        }
+
+        .config-btn.success {
+            background-color: #27ae60;
+        }
+
+        .config-btn.success:hover {
+            background-color: #229954;
+        }
+
+        .config-btn.warning {
+            background-color: #f39c12;
+        }
+
+        .config-btn.warning:hover {
+            background-color: #e67e22;
+        }
+
+        .config-btn.danger {
+            background-color: #e74c3c;
+        }
+
+        .config-btn.danger:hover {
+            background-color: #c0392b;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .system-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .system-info h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* IMPORT MODAL */
+        .import-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .import-modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .import-modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .import-modal-header h3 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .import-modal-header p {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .import-step {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+
+        .import-step h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .import-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .import-stat-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .import-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .import-stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .import-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .import-preview-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        .import-preview-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 11px;
+        }
+
+        .import-preview-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .import-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .import-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .import-success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .import-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid #ffeaa7;
+        }
+
+        .items-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .item:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .item-details {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid;
+        }
+
+        .alert-info {
+            background-color: #e7f3ff;
+            color: #0c5460;
+            border-color: #b8daff;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            border-top: 1px solid #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- NAVEGACIÓN UNIFICADA -->
+    <header class="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Logo y título -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Sistema de Ventas</h1>
+                        <p class="text-xs text-gray-500" id="page-subtitle">Configuración del Sistema</p>
+                    </div>
+                </div>
+
+                <!-- Navegación Desktop - CON ICONOS LUCIDE -->
+                <nav class="hidden md:flex items-center space-x-1">
+                    <a href="menu-principal.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="inicio">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>Inicio</span>
+                    </a>
+                    
+                    <a href="ventas_fase1.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="ventas">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>Ventas</span>
+                    </a>
+
+                    <a href="dashboard.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="dashboard">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <a href="configuracion.html" 
+                       class="nav-link nav-active px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="configuracion">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Configuración</span>
+                    </a>
+                </nav>
+
+                <!-- Información usuario y menú móvil -->
+                <div class="flex items-center space-x-4">
+                    <!-- Fecha y hora -->
+                    <div class="hidden sm:block text-right">
+                        <p class="text-xs font-medium text-gray-600" id="current-date"></p>
+                        <p class="text-xs text-gray-400" id="current-time"></p>
+                    </div>
+
+                    <!-- Usuario -->
+                    <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-4 h-4 text-gray-600"></i>
+                    </div>
+
+                    <!-- Botón menú móvil -->
+                    <button class="md:hidden p-2 rounded-lg hover:bg-gray-100" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" class="w-5 h-5 text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú móvil - CON ICONOS LUCIDE -->
+        <div id="mobile-menu" class="mobile-menu md:hidden bg-white border-t border-gray-200">
+            <nav class="px-4 py-4 space-y-2">
+                <a href="menu-principal.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="inicio">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Inicio</span>
+                </a>
+                
+                <a href="ventas_fase1.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="ventas">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <span>Registro de Ventas</span>
+                </a>
+
+                <a href="dashboard.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="dashboard">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <a href="configuracion.html" 
+                   class="nav-link nav-active block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="configuracion">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Header original del módulo -->
+    <div class="header">
+        <h1>⚙️ Configuración del Sistema</h1>
+        <p>Gestiona productos, clientes y configuración general</p>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-container">
+        
+        <!-- Información del Sistema -->
+        <div class="system-info">
+            <h3>📊 Resumen del Sistema</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-value" id="total-productos">0</div>
+                    <div class="info-label">Productos</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value" id="total-clientes">0</div>
+                    <div class="info-label">Clientes</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value" id="total-ventas">0</div>
+                    <div class="info-label">Ventas</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-value" id="ingresos-totales">€0</div>
+                    <div class="info-label">Ingresos</div>
+                </div>
+            </div>
+            <p style="margin-top: 15px; opacity: 0.8; text-align: center;">
+                <strong>Última actualización:</strong> <span id="last-update"></span>
+            </p>
+        </div>
+
+        <!-- Grid de configuración -->
+        <div class="config-grid">
+            
+            <!-- Gestión de Productos -->
+            <div class="config-section">
+                <h2>🛍️ Gestión de Productos</h2>
+                
+                <div id="products-status">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+                
+                <p>Administra la lista de productos disponibles para ventas.</p>
+                
+                <button class="config-btn success" onclick="refreshProducts()">
+                    🔄 Actualizar Lista
+                </button>
+                <button class="config-btn" onclick="showProductsList()">
+                    📋 Ver Productos
+                </button>
+                <button class="config-btn warning" onclick="exportProducts()">
+                    📥 Exportar CSV
+                </button>
+                
+                <div class="alert alert-info">
+                    <strong>💡 Información:</strong><br>
+                    Los productos se cargan automáticamente desde localStorage.
+                </div>
+
+                <!-- Lista de productos -->
+                <div id="products-list" class="items-list" style="display: none;">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Gestión de Clientes -->
+            <div class="config-section">
+                <h2>👥 Gestión de Clientes</h2>
+                
+                <div id="clients-status">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+                
+                <p>Administra la lista de clientes disponibles para ventas.</p>
+                
+                <button class="config-btn success" onclick="refreshClients()">
+                    🔄 Actualizar Lista
+                </button>
+                <button class="config-btn" onclick="showClientsList()">
+                    📋 Ver Clientes
+                </button>
+                <button class="config-btn warning" onclick="exportClients()">
+                    📥 Exportar CSV
+                </button>
+                
+                <div class="alert alert-info">
+                    <strong>💡 Información:</strong><br>
+                    Los clientes se cargan automáticamente desde localStorage.
+                </div>
+
+                <!-- Lista de clientes -->
+                <div id="clients-list" class="items-list" style="display: none;">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Gestión de Datos -->
+        <div class="config-section full-width">
+            <h2>🗄️ Gestión de Datos del Sistema</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                
+                <div>
+                    <h3>📊 Datos de Ventas</h3>
+                    <p>Administra los datos de ventas registradas en el sistema.</p>
+                    <button class="config-btn" onclick="exportSalesData()">📥 Exportar Ventas CSV</button>
+                    <button class="config-btn success" onclick="document.getElementById('csv-file-input').click()">📤 Importar Ventas CSV</button>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;" onchange="handleCSVImport(event)">
+                    <button class="config-btn warning" onclick="backupData()">💾 Respaldar Datos</button>
+                    <button class="config-btn danger" onclick="clearAllSales()">🗑️ Limpiar Ventas</button>
+                </div>
+                
+                <div>
+                    <h3>🔧 Mantenimiento</h3>
+                    <p>Herramientas de mantenimiento y diagnóstico del sistema.</p>
+                    <button class="config-btn" onclick="checkDataIntegrity()">🔍 Verificar Integridad</button>
+                    <button class="config-btn" onclick="showSystemLogs()">📝 Ver Logs</button>
+                </div>
+                
+                <div>
+                    <h3>📤 Exportar Datos</h3>
+                    <p>Funciones de exportación de datos.</p>
+                    <button class="config-btn success" onclick="exportAllData()">📦 Exportar Todo</button>
+                    <button class="config-btn" onclick="testConnection()">🔗 Probar Conexión</button>
+                </div>
+            </div>
+
+            <div class="alert alert-warning" style="margin-top: 20px;">
+                <strong>⚠️ Advertencia:</strong><br>
+                Las operaciones de limpieza eliminarán permanentemente los datos.
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE IMPORTACIÓN -->
+    <div id="import-modal" class="import-modal">
+        <div class="import-modal-content">
+            <div class="import-modal-header">
+                <h3>📤 Importar Ventas desde CSV</h3>
+                <p>Importa datos históricos de ventas para análisis avanzados</p>
+            </div>
+
+            <div id="import-content">
+                <!-- El contenido se genera dinámicamente -->
+            </div>
+
+            <div class="import-buttons">
+                <button class="config-btn" onclick="closeImportModal()">❌ Cancelar</button>
+                <button id="confirm-import-btn" class="config-btn success" onclick="confirmImport()" style="display: none;">✅ Confirmar Importación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Sistema de Gestión de Ventas - Módulo de Configuración | FASE 1</p>
+    </div>
+
+    <script>
+        // Inicializar iconos de Lucide cuando esté disponible
+        function initLucideIcons() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                    lucide.createIcons();
+                    console.log('✅ Lucide icons initialized');
+                } else {
+                    console.log('⚠️ Lucide not available, using fallback');
+                }
+            } catch(e) {
+                console.log('⚠️ Lucide icons not loaded, using fallback');
+            }
+        }
+        
+        // Intentar cargar los iconos después de un delay
+        setTimeout(initLucideIcons, 100);
+
+        // Variables globales
+        var products = [];
+        var clients = [];
+        var sales = [];
+        var pendingImportData = null;
+
+        // NAVEGACIÓN UNIFICADA
+        function updateDateTime() {
+            try {
+                var now = new Date();
+                var dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+                var timeOptions = { hour: '2-digit', minute: '2-digit' };
+
+                var dateElement = document.getElementById('current-date');
+                var timeElement = document.getElementById('current-time');
+                
+                if (dateElement) {
+                    dateElement.textContent = now.toLocaleDateString('es-ES', dateOptions);
+                }
+                
+                if (timeElement) {
+                    timeElement.textContent = now.toLocaleTimeString('es-ES', timeOptions);
+                }
+            } catch(e) {
+                console.error('Error updating date/time:', e);
+            }
+        }
+
+        function setActiveNavigation() {
+            try {
+                var currentPage = window.location.pathname.split('/').pop();
+                var pageMap = {
+                    'menu-principal.html': 'inicio',
+                    'ventas_fase1.html': 'ventas',
+                    'dashboard.html': 'dashboard',
+                    'configuracion.html': 'configuracion'
+                };
+                
+                var activePage = pageMap[currentPage] || 'configuracion';
+                
+                var navLinks = document.querySelectorAll('[data-page]');
+                navLinks.forEach(function(link) {
+                    link.classList.remove('nav-active');
+                });
+                
+                var activeLinks = document.querySelectorAll('[data-page="' + activePage + '"]');
+                activeLinks.forEach(function(link) {
+                    link.classList.add('nav-active');
+                });
+            } catch(e) {
+                console.error('Error setting active navigation:', e);
+            }
+        }
+
+        function toggleMobileMenu() {
+            try {
+                var mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu) {
+                    mobileMenu.classList.toggle('active');
+                }
+            } catch(e) {
+                console.error('Error toggling mobile menu:', e);
+            }
+        }
+
+        // FUNCIONALIDAD DE CONFIGURACIÓN
+        function loadProducts() {
+            try {
+                var productosData = localStorage.getItem('d_productos');
+                if (productosData) {
+                    products = JSON.parse(productosData);
+                    console.log('✅ Productos cargados:', products.length);
+                } else {
+                    products = [];
+                    console.log('⚠️ No se encontró tabla d_productos');
+                }
+            } catch (e) {
+                console.error('❌ Error al cargar productos:', e);
+                products = [];
+            }
+        }
+
+        function loadClients() {
+            try {
+                var clientesData = localStorage.getItem('d_clientes');
+                if (clientesData) {
+                    clients = JSON.parse(clientesData);
+                    console.log('✅ Clientes cargados:', clients.length);
+                } else {
+                    clients = [];
+                    console.log('⚠️ No se encontró tabla d_clientes');
+                }
+            } catch (e) {
+                console.error('❌ Error al cargar clientes:', e);
+                clients = [];
+            }
+        }
+
+        function loadSales() {
+            try {
+                var salesData = localStorage.getItem('salesData');
+                if (salesData) {
+                    sales = JSON.parse(salesData);
+                    console.log('✅ Ventas cargadas:', sales.length);
+                } else {
+                    sales = [];
+                    console.log('⚠️ No se encontró datos de ventas');
+                }
+            } catch (e) {
+                console.error('❌ Error al cargar ventas:', e);
+                sales = [];
+            }
+        }
+
+        function updateSystemInfo() {
+            try {
+                var totalIngresos = sales.reduce(function(sum, sale) {
+                    return sum + (sale.total || sale.cantidad * (sale.precio || 0));
+                }, 0);
+
+                document.getElementById('total-productos').textContent = products.length;
+                document.getElementById('total-clientes').textContent = clients.length;
+                document.getElementById('total-ventas').textContent = sales.length;
+                document.getElementById('ingresos-totales').textContent = '€' + totalIngresos.toFixed(2);
+                document.getElementById('last-update').textContent = new Date().toLocaleString('es-ES');
+            } catch(e) {
+                console.error('Error updating system info:', e);
+            }
+        }
+
+        function updateProductsStatus() {
+            try {
+                var container = document.getElementById('products-status');
+                
+                if (products.length === 0) {
+                    container.innerHTML = '<div class="status-box status-error">❌ <strong>No hay productos disponibles</strong><br>No se encontró la tabla d_productos en localStorage.</div>';
+                } else {
+                    container.innerHTML = '<div class="status-box status-success">✅ <strong>' + products.length + ' productos disponibles</strong><br>Conectado correctamente con la tabla d_productos.</div>';
+                }
+            } catch(e) {
+                console.error('Error updating products status:', e);
+            }
+        }
+
+        function updateClientsStatus() {
+            try {
+                var container = document.getElementById('clients-status');
+                
+                if (clients.length === 0) {
+                    container.innerHTML = '<div class="status-box status-error">❌ <strong>No hay clientes disponibles</strong><br>No se encontró la tabla d_clientes en localStorage.</div>';
+                } else {
+                    container.innerHTML = '<div class="status-box status-success">✅ <strong>' + clients.length + ' clientes disponibles</strong><br>Conectado correctamente con la tabla d_clientes.</div>';
+                }
+            } catch(e) {
+                console.error('Error updating clients status:', e);
+            }
+        }
+
+        // FUNCIONES DE BOTONES
+        function refreshProducts() {
+            try {
+                loadProducts();
+                updateProductsStatus();
+                updateSystemInfo();
+                alert('✅ Lista de productos actualizada.\n' + products.length + ' productos disponibles.');
+            } catch(e) {
+                console.error('Error refreshing products:', e);
+                alert('❌ Error al actualizar productos: ' + e.message);
+            }
+        }
+
+        function refreshClients() {
+            try {
+                loadClients();
+                updateClientsStatus();
+                updateSystemInfo();
+                alert('✅ Lista de clientes actualizada.\n' + clients.length + ' clientes disponibles.');
+            } catch(e) {
+                console.error('Error refreshing clients:', e);
+                alert('❌ Error al actualizar clientes: ' + e.message);
+            }
+        }
+
+        function showProductsList() {
+            try {
+                var container = document.getElementById('products-list');
+                
+                if (products.length === 0) {
+                    alert('No hay productos para mostrar.');
+                    return;
+                }
+
+                if (container.style.display === 'none') {
+                    var listHTML = '';
+                    products.forEach(function(producto, index) {
+                        var nombre = producto.Denominacion || producto.denominacion || 'Producto ' + (index + 1);
+                        var codigo = producto.codigo || 'N/A';
+                        var precio = producto.precio ? '€' + producto.precio : 'N/A';
+                        
+                        listHTML += '<div class="item"><div><div class="item-name">' + nombre + '</div><div class="item-details">Código: ' + codigo + ' | Precio: ' + precio + '</div></div></div>';
+                    });
+                    
+                    container.innerHTML = listHTML;
+                    container.style.display = 'block';
+                } else {
+                    container.style.display = 'none';
+                }
+            } catch(e) {
+                console.error('Error showing products list:', e);
+                alert('❌ Error al mostrar productos: ' + e.message);
+            }
+        }
+
+        function showClientsList() {
+            try {
+                var container = document.getElementById('clients-list');
+                
+                if (clients.length === 0) {
+                    alert('No hay clientes para mostrar.');
+                    return;
+                }
+
+                if (container.style.display === 'none') {
+                    var listHTML = '';
+                    clients.forEach(function(cliente, index) {
+                        var nombre = cliente.Denominacion || cliente.denominacion || 'Cliente ' + (index + 1);
+                        var codigo = cliente.codigo || 'N/A';
+                        var municipio = cliente.municipio || 'N/A';
+                        
+                        listHTML += '<div class="item"><div><div class="item-name">' + nombre + '</div><div class="item-details">Código: ' + codigo + ' | Municipio: ' + municipio + '</div></div></div>';
+                    });
+                    
+                    container.innerHTML = listHTML;
+                    container.style.display = 'block';
+                } else {
+                    container.style.display = 'none';
+                }
+            } catch(e) {
+                console.error('Error showing clients list:', e);
+                alert('❌ Error al mostrar clientes: ' + e.message);
+            }
+        }
+
+        function exportProducts() {
+            try {
+                if (products.length === 0) {
+                    alert('No hay productos para exportar.');
+                    return;
+                }
+
+                var csvContent = 'Codigo,Denominacion,Precio\n';
+                products.forEach(function(producto) {
+                    var codigo = producto.codigo || '';
+                    var denominacion = producto.Denominacion || producto.denominacion || '';
+                    var precio = producto.precio || '';
+                    csvContent += '"' + codigo + '","' + denominacion + '","' + precio + '"\n';
+                });
+
+                downloadCSV(csvContent, 'productos_' + new Date().toISOString().split('T')[0] + '.csv');
+            } catch(e) {
+                console.error('Error exporting products:', e);
+                alert('❌ Error al exportar productos: ' + e.message);
+            }
+        }
+
+        function exportClients() {
+            try {
+                if (clients.length === 0) {
+                    alert('No hay clientes para exportar.');
+                    return;
+                }
+
+                var csvContent = 'Codigo,Denominacion,Municipio\n';
+                clients.forEach(function(cliente) {
+                    var codigo = cliente.codigo || '';
+                    var denominacion = cliente.Denominacion || cliente.denominacion || '';
+                    var municipio = cliente.municipio || '';
+                    csvContent += '"' + codigo + '","' + denominacion + '","' + municipio + '"\n';
+                });
+
+                downloadCSV(csvContent, 'clientes_' + new Date().toISOString().split('T')[0] + '.csv');
+            } catch(e) {
+                console.error('Error exporting clients:', e);
+                alert('❌ Error al exportar clientes: ' + e.message);
+            }
+        }
+
+        function exportSalesData() {
+            try {
+                if (sales.length === 0) {
+                    alert('No hay ventas para exportar.');
+                    return;
+                }
+
+                var csvContent = 'Fecha,Producto,Cliente,Cantidad,Precio_Unitario,Total,Fecha_Registro\n';
+                sales.forEach(function(sale) {
+                    var fechaRegistro = new Date(sale.timestamp).toLocaleString('es-ES');
+                    var precio = sale.precio || 0;
+                    var total = sale.total || sale.cantidad * precio;
+                    csvContent += '"' + sale.fecha + '","' + sale.producto + '","' + sale.cliente + '",' + sale.cantidad + ',' + precio.toFixed(2) + ',' + total.toFixed(2) + ',"' + fechaRegistro + '"\n';
+                });
+
+                downloadCSV(csvContent, 'ventas_' + new Date().toISOString().split('T')[0] + '.csv');
+            } catch(e) {
+                console.error('Error exporting sales:', e);
+                alert('❌ Error al exportar ventas: ' + e.message);
+            }
+        }
+
+        function backupData() {
+            try {
+                var backup = {
+                    fecha: new Date().toISOString(),
+                    version: '1.0',
+                    datos: {
+                        ventas: sales,
+                        productos: products,
+                        clientes: clients
+                    }
+                };
+
+                var backupJSON = JSON.stringify(backup, null, 2);
+                var blob = new Blob([backupJSON], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = 'backup_sistema_' + new Date().toISOString().split('T')[0] + '.json';
+                link.click();
+                URL.revokeObjectURL(url);
+
+                alert('✅ Respaldo creado correctamente.');
+            } catch(e) {
+                console.error('Error creating backup:', e);
+                alert('❌ Error al crear respaldo: ' + e.message);
+            }
+        }
+
+        function clearAllSales() {
+            try {
+                if (sales.length === 0) {
+                    alert('No hay ventas para eliminar.');
+                    return;
+                }
+
+                var totalIngresos = sales.reduce(function(sum, sale) { 
+                    return sum + (sale.total || 0); 
+                }, 0);
+
+                var confirmMessage = '⚠️ ADVERTENCIA: Esta acción eliminará TODAS las ventas registradas.\n\n' +
+                                   'Ventas a eliminar: ' + sales.length + '\n' +
+                                   'Ingresos totales: €' + totalIngresos.toFixed(2) + '\n\n' +
+                                   '¿Estás COMPLETAMENTE SEGURO?';
+
+                if (confirm(confirmMessage)) {
+                    var finalConfirm = confirm('🚨 ÚLTIMA CONFIRMACIÓN: ¿Eliminar TODAS las ventas?\n\nEsta acción NO se puede deshacer.');
+                    
+                    if (finalConfirm) {
+                        localStorage.removeItem('salesData');
+                        sales = [];
+                        updateSystemInfo();
+                        alert('✅ Todas las ventas han sido eliminadas correctamente.');
+                    }
+                }
+            } catch(e) {
+                console.error('Error clearing sales:', e);
+                alert('❌ Error al limpiar ventas: ' + e.message);
+            }
+        }
+
+        function checkDataIntegrity() {
+            try {
+                var issues = [];
+                var validSales = 0;
+
+                sales.forEach(function(sale, index) {
+                    if (!sale.id) issues.push('Venta ' + (index + 1) + ': Sin ID único');
+                    if (!sale.fecha) issues.push('Venta ' + (index + 1) + ': Sin fecha');
+                    if (!sale.producto) issues.push('Venta ' + (index + 1) + ': Sin producto');
+                    if (!sale.cliente) issues.push('Venta ' + (index + 1) + ': Sin cliente');
+                    if (!sale.cantidad || sale.cantidad <= 0) issues.push('Venta ' + (index + 1) + ': Cantidad inválida');
+                    if (!sale.precio || sale.precio <= 0) issues.push('Venta ' + (index + 1) + ': Precio inválido');
+                    
+                    if (issues.length === 0) validSales++;
+                });
+
+                var report = '📋 REPORTE DE INTEGRIDAD DE DATOS\n\n' +
+                            '✅ Ventas válidas: ' + validSales + '/' + sales.length + '\n' +
+                            '📦 Productos disponibles: ' + products.length + '\n' +
+                            '👥 Clientes disponibles: ' + clients.length + '\n\n';
+
+                if (issues.length === 0) {
+                    alert(report + '🎉 ¡Todos los datos están íntegros!');
+                } else {
+                    alert(report + '⚠️ Se encontraron ' + issues.length + ' problemas:\n\n' + issues.join('\n'));
+                }
+            } catch(e) {
+                console.error('Error checking data integrity:', e);
+                alert('❌ Error al verificar integridad: ' + e.message);
+            }
+        }
+
+        function showSystemLogs() {
+            try {
+                var memoryUsage = 'N/A';
+                try {
+                    if (performance.memory) {
+                        memoryUsage = Math.round(performance.memory.usedJSHeapSize / 1024 / 1024) + ' MB';
+                    }
+                } catch(e) {}
+
+                var logs = [
+                    '[' + new Date().toLocaleString() + '] Sistema iniciado',
+                    '[' + new Date().toLocaleString() + '] Productos cargados: ' + products.length,
+                    '[' + new Date().toLocaleString() + '] Clientes cargados: ' + clients.length,
+                    '[' + new Date().toLocaleString() + '] Ventas cargadas: ' + sales.length,
+                    '[' + new Date().toLocaleString() + '] Memoria utilizada: ' + memoryUsage,
+                    '[' + new Date().toLocaleString() + '] Estado del sistema: Operativo'
+                ];
+
+                alert('📝 LOGS DEL SISTEMA:\n\n' + logs.join('\n'));
+            } catch(e) {
+                console.error('Error showing system logs:', e);
+                alert('❌ Error al mostrar logs: ' + e.message);
+            }
+        }
+
+        function exportAllData() {
+            try {
+                var totalIngresos = sales.reduce(function(sum, sale) { 
+                    return sum + (sale.total || 0); 
+                }, 0);
+
+                var exportData = {
+                    fecha_exportacion: new Date().toISOString(),
+                    version: '1.0',
+                    resumen: {
+                        total_ventas: sales.length,
+                        total_productos: products.length,
+                        total_clientes: clients.length,
+                        ingresos_totales: totalIngresos
+                    },
+                    datos: {
+                        ventas: sales,
+                        productos: products,
+                        clientes: clients
+                    }
+                };
+
+                var exportJSON = JSON.stringify(exportData, null, 2);
+                var blob = new Blob([exportJSON], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = 'exportacion_completa_' + new Date().toISOString().split('T')[0] + '.json';
+                link.click();
+                URL.revokeObjectURL(url);
+
+                alert('✅ Exportación completa realizada.');
+            } catch(e) {
+                console.error('Error exporting all data:', e);
+                alert('❌ Error al exportar datos: ' + e.message);
+            }
+        }
+
+        function testConnection() {
+            try {
+                var tests = {
+                    localStorage: typeof(Storage) !== "undefined",
+                    productos: localStorage.getItem('d_productos') !== null,
+                    clientes: localStorage.getItem('d_clientes') !== null,
+                    ventas: localStorage.getItem('salesData') !== null
+                };
+
+                var report = '🔗 PRUEBA DE CONEXIÓN:\n\n';
+                report += 'LocalStorage: ' + (tests.localStorage ? '✅ OK' : '❌ ERROR') + '\n';
+                report += 'Productos: ' + (tests.productos ? '✅ OK (' + products.length + ')' : '❌ NO ENCONTRADOS') + '\n';
+                report += 'Clientes: ' + (tests.clientes ? '✅ OK (' + clients.length + ')' : '❌ NO ENCONTRADOS') + '\n';
+                report += 'Ventas: ' + (tests.ventas ? '✅ OK (' + sales.length + ')' : '❌ NO ENCONTRADAS') + '\n\n';
+                
+                var allOK = tests.localStorage && tests.productos && tests.clientes;
+                report += 'Estado general: ' + (allOK ? '✅ SISTEMA OPERATIVO' : '⚠️ VERIFICAR CONFIGURACIÓN');
+
+                alert(report);
+            } catch(e) {
+                console.error('Error testing connection:', e);
+                alert('❌ Error al probar conexión: ' + e.message);
+            }
+        }
+
+        // ========================================
+        // IMPORTACIÓN DE CSV
+        // ========================================
+
+        function handleCSVImport(event) {
+            try {
+                var file = event.target.files[0];
+                if (!file) {
+                    alert('❌ No se seleccionó ningún archivo');
+                    return;
+                }
+
+                if (file.type !== 'text/csv' && !file.name.toLowerCase().endsWith('.csv')) {
+                    alert('❌ El archivo debe ser un CSV válido');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    alert('❌ El archivo es demasiado grande. Máximo 10MB permitido');
+                    return;
+                }
+
+                console.log('📁 Procesando archivo CSV:', file.name, 'Tamaño:', (file.size / 1024).toFixed(2) + 'KB');
+
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        parseCSVContent(e.target.result, file.name);
+                    } catch(error) {
+                        console.error('❌ Error leyendo archivo:', error);
+                        alert('❌ Error al leer el archivo: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+
+            } catch(e) {
+                console.error('❌ Error en handleCSVImport:', e);
+                alert('❌ Error al procesar el archivo: ' + e.message);
+            }
+        }
+
+        function parseCSVContent(csvContent, fileName) {
+            try {
+                console.log('📊 Parseando contenido CSV...');
+
+                // Parsear CSV manualmente para mejor control
+                var lines = csvContent.split('\n').filter(function(line) {
+                    return line.trim().length > 0;
+                });
+
+                if (lines.length < 2) {
+                    throw new Error('El archivo CSV debe tener al menos una fila de encabezados y una fila de datos');
+                }
+
+                // Verificar encabezados
+                var headers = lines[0].split(',').map(function(h) { return h.trim().replace(/"/g, ''); });
+                var expectedHeaders = ['Fecha', 'Producto', 'Cliente', 'Cantidad', 'Precio_Unitario', 'Total', 'Fecha_Registro'];
+                
+                console.log('📋 Encabezados encontrados:', headers);
+                console.log('📋 Encabezados esperados:', expectedHeaders);
+
+                // Validar formato básico (al menos fecha, producto, cliente)
+                var requiredFields = ['Fecha', 'Producto', 'Cliente'];
+                var hasRequiredFields = requiredFields.every(function(field) {
+                    return headers.some(function(h) {
+                        return h.toLowerCase().includes(field.toLowerCase()) || 
+                               h.toLowerCase() === field.toLowerCase();
+                    });
+                });
+
+                if (!hasRequiredFields) {
+                    throw new Error('El CSV debe contener al menos las columnas: Fecha, Producto, Cliente\nEncabezados encontrados: ' + headers.join(', '));
+                }
+
+                // Parsear datos
+                var importedData = [];
+                var errors = [];
+                var warnings = [];
+
+                for (var i = 1; i < lines.length; i++) {
+                    try {
+                        var values = parseCSVLine(lines[i]);
+                        if (values.length < 3) continue; // Skip empty or invalid lines
+
+                        var rowData = {};
+                        headers.forEach(function(header, index) {
+                            if (values[index] !== undefined) {
+                                rowData[header] = values[index].trim().replace(/"/g, '');
+                            }
+                        });
+
+                        // Mapear campos a formato estándar
+                        var salesRecord = mapCSVRowToSalesData(rowData, i + 1);
+                        if (salesRecord.valid) {
+                            importedData.push(salesRecord.data);
+                        } else {
+                            errors.push('Fila ' + (i + 1) + ': ' + salesRecord.error);
+                        }
+
+                    } catch(e) {
+                        errors.push('Fila ' + (i + 1) + ': Error parseando datos - ' + e.message);
+                    }
+                }
+
+                if (importedData.length === 0) {
+                    throw new Error('No se pudieron importar datos válidos del CSV');
+                }
+
+                console.log('✅ Datos parseados correctamente:', importedData.length, 'registros válidos');
+                console.log('⚠️ Errores encontrados:', errors.length);
+
+                // Mostrar preview y estadísticas
+                showImportPreview(fileName, importedData, errors, warnings);
+
+            } catch(e) {
+                console.error('❌ Error parseando CSV:', e);
+                alert('❌ Error al procesar el CSV: ' + e.message);
+            }
+        }
+
+        function parseCSVLine(line) {
+            var result = [];
+            var current = '';
+            var inQuotes = false;
+            
+            for (var i = 0; i < line.length; i++) {
+                var char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            
+            result.push(current);
+            return result;
+        }
+
+        function mapCSVRowToSalesData(rowData, lineNumber) {
+            try {
+                // Buscar campos por nombre (flexible)
+                var fecha = findFieldValue(rowData, ['fecha', 'date']);
+                var producto = findFieldValue(rowData, ['producto', 'product']);
+                var cliente = findFieldValue(rowData, ['cliente', 'customer', 'client']);
+                var cantidad = findFieldValue(rowData, ['cantidad', 'quantity', 'qty']) || '1';
+                var precio = findFieldValue(rowData, ['precio_unitario', 'precio', 'price']) || '0';
+                var total = findFieldValue(rowData, ['total', 'amount']) || '';
+
+                // Validaciones básicas
+                if (!fecha) {
+                    return { valid: false, error: 'Fecha requerida' };
+                }
+                if (!producto) {
+                    return { valid: false, error: 'Producto requerido' };
+                }
+                if (!cliente) {
+                    return { valid: false, error: 'Cliente requerido' };
+                }
+
+                // Validar y convertir fecha
+                var fechaISO = validateAndConvertDate(fecha);
+                if (!fechaISO) {
+                    return { valid: false, error: 'Fecha inválida: ' + fecha };
+                }
+
+                // Convertir números
+                var cantidadNum = parseInt(cantidad) || 1;
+                var precioNum = parseFloat(precio) || 0;
+                var totalNum = parseFloat(total) || (cantidadNum * precioNum);
+
+                if (cantidadNum <= 0) {
+                    return { valid: false, error: 'Cantidad debe ser mayor a 0' };
+                }
+
+                // Crear registro de venta
+                var salesRecord = {
+                    id: Date.now() + Math.random(), // ID único
+                    fecha: fechaISO,
+                    producto: producto,
+                    cliente: cliente,
+                    cantidad: cantidadNum,
+                    precio: precioNum,
+                    total: totalNum,
+                    timestamp: new Date().toISOString(),
+                    importado: true,
+                    origen: 'CSV Import'
+                };
+
+                return { valid: true, data: salesRecord };
+
+            } catch(e) {
+                return { valid: false, error: 'Error procesando fila: ' + e.message };
+            }
+        }
+
+        function findFieldValue(rowData, possibleNames) {
+            for (var name of possibleNames) {
+                for (var key in rowData) {
+                    if (key.toLowerCase().includes(name.toLowerCase())) {
+                        return rowData[key];
+                    }
+                }
+            }
+            return null;
+        }
+
+        function validateAndConvertDate(dateStr) {
+            try {
+                // Intentar varios formatos de fecha
+                var formats = [
+                    /^\d{4}-\d{2}-\d{2}$/, // YYYY-MM-DD
+                    /^\d{2}\/\d{2}\/\d{4}$/, // DD/MM/YYYY
+                    /^\d{2}-\d{2}-\d{4}$/, // DD-MM-YYYY
+                    /^\d{4}\/\d{2}\/\d{2}$/ // YYYY/MM/DD
+                ];
+
+                var date;
+
+                if (formats[0].test(dateStr)) {
+                    // YYYY-MM-DD (ISO format)
+                    date = new Date(dateStr + 'T00:00:00');
+                } else if (formats[1].test(dateStr)) {
+                    // DD/MM/YYYY
+                    var parts = dateStr.split('/');
+                    date = new Date(parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00');
+                } else if (formats[2].test(dateStr)) {
+                    // DD-MM-YYYY
+                    var parts = dateStr.split('-');
+                    date = new Date(parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00');
+                } else if (formats[3].test(dateStr)) {
+                    // YYYY/MM/DD
+                    var parts = dateStr.split('/');
+                    date = new Date(parts[0] + '-' + parts[1] + '-' + parts[2] + 'T00:00:00');
+                } else {
+                    // Intentar parseo automático
+                    date = new Date(dateStr);
+                }
+
+                if (isNaN(date.getTime())) {
+                    return null;
+                }
+
+                return date.toISOString().split('T')[0];
+
+            } catch(e) {
+                return null;
+            }
+        }
+
+        function showImportPreview(fileName, importedData, errors, warnings) {
+            try {
+                pendingImportData = importedData;
+
+                // Calcular estadísticas
+                var stats = calculateImportStats(importedData);
+
+                var html = '';
+
+                // Información del archivo
+                html += '<div class="import-step">';
+                html += '<h4>📁 Archivo: ' + fileName + '</h4>';
+                html += '<p><strong>Registros procesados:</strong> ' + importedData.length + '</p>';
+                if (errors.length > 0) {
+                    html += '<p><strong>Errores encontrados:</strong> ' + errors.length + '</p>';
+                }
+                html += '</div>';
+
+                // Estadísticas
+                html += '<div class="import-step">';
+                html += '<h4>📊 Estadísticas de Importación</h4>';
+                html += '<div class="import-stats">';
+                html += '<div class="import-stat-item"><div class="import-stat-value">' + stats.totalVentas + '</div><div class="import-stat-label">Ventas</div></div>';
+                html += '<div class="import-stat-item"><div class="import-stat-value">' + stats.clientesUnicos + '</div><div class="import-stat-label">Clientes</div></div>';
+                html += '<div class="import-stat-item"><div class="import-stat-value">' + stats.productosUnicos + '</div><div class="import-stat-label">Productos</div></div>';
+                html += '<div class="import-stat-item"><div class="import-stat-value">€' + stats.ingresoTotal.toFixed(2) + '</div><div class="import-stat-label">Ingresos</div></div>';
+                html += '<div class="import-stat-item"><div class="import-stat-value">' + stats.rangoFechas + '</div><div class="import-stat-label">Período</div></div>';
+                html += '</div>';
+                html += '</div>';
+
+                // Errores si los hay
+                if (errors.length > 0) {
+                    html += '<div class="import-error">';
+                    html += '<h4>⚠️ Errores encontrados (' + errors.length + ')</h4>';
+                    html += '<div style="max-height: 150px; overflow-y: auto;">';
+                    errors.slice(0, 10).forEach(function(error) {
+                        html += '<p>• ' + error + '</p>';
+                    });
+                    if (errors.length > 10) {
+                        html += '<p>... y ' + (errors.length - 10) + ' errores más</p>';
+                    }
+                    html += '</div>';
+                    html += '</div>';
+                }
+
+                // Verificar duplicados
+                var duplicateCheck = checkForDuplicates(importedData);
+                if (duplicateCheck.hasDuplicates) {
+                    html += '<div class="import-warning">';
+                    html += '<h4>🔄 Posibles Duplicados Detectados</h4>';
+                    html += '<p>Se encontraron ' + duplicateCheck.count + ' ventas que podrían duplicar datos existentes.</p>';
+                    html += '<p>Las ventas duplicadas serán omitidas automáticamente.</p>';
+                    html += '</div>';
+                }
+
+                // Preview de datos
+                html += '<div class="import-step">';
+                html += '<h4>👀 Vista Previa (primeros 5 registros)</h4>';
+                html += '<table class="import-preview-table">';
+                html += '<thead><tr><th>Fecha</th><th>Producto</th><th>Cliente</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr></thead>';
+                html += '<tbody>';
+                
+                importedData.slice(0, 5).forEach(function(sale) {
+                    html += '<tr>';
+                    html += '<td>' + sale.fecha + '</td>';
+                    html += '<td>' + sale.producto + '</td>';
+                    html += '<td>' + sale.cliente + '</td>';
+                    html += '<td>' + sale.cantidad + '</td>';
+                    html += '<td>€' + sale.precio.toFixed(2) + '</td>';
+                    html += '<td>€' + sale.total.toFixed(2) + '</td>';
+                    html += '</tr>';
+                });
+                
+                html += '</tbody></table>';
+                html += '</div>';
+
+                // Mostrar modal
+                document.getElementById('import-content').innerHTML = html;
+                document.getElementById('confirm-import-btn').style.display = 'inline-block';
+                document.getElementById('import-modal').style.display = 'block';
+
+                console.log('✅ Preview de importación mostrado');
+
+            } catch(e) {
+                console.error('❌ Error mostrando preview:', e);
+                alert('❌ Error mostrando vista previa: ' + e.message);
+            }
+        }
+
+        function calculateImportStats(data) {
+            var clientes = new Set();
+            var productos = new Set();
+            var ingresoTotal = 0;
+            var fechas = [];
+
+            data.forEach(function(sale) {
+                clientes.add(sale.cliente);
+                productos.add(sale.producto);
+                ingresoTotal += sale.total;
+                fechas.push(sale.fecha);
+            });
+
+            fechas.sort();
+            var rangoFechas = fechas.length > 0 ? 
+                fechas[0] + ' a ' + fechas[fechas.length - 1] : 'N/A';
+
+            return {
+                totalVentas: data.length,
+                clientesUnicos: clientes.size,
+                productosUnicos: productos.size,
+                ingresoTotal: ingresoTotal,
+                rangoFechas: rangoFechas
+            };
+        }
+
+        function checkForDuplicates(newData) {
+            try {
+                var existingSales = sales;
+                var duplicates = 0;
+
+                newData.forEach(function(newSale) {
+                    var isDuplicate = existingSales.some(function(existingSale) {
+                        return existingSale.fecha === newSale.fecha &&
+                               existingSale.producto === newSale.producto &&
+                               existingSale.cliente === newSale.cliente &&
+                               existingSale.cantidad === newSale.cantidad &&
+                               existingSale.precio === newSale.precio;
+                    });
+                    
+                    if (isDuplicate) {
+                        duplicates++;
+                    }
+                });
+
+                return {
+                    hasDuplicates: duplicates > 0,
+                    count: duplicates
+                };
+
+            } catch(e) {
+                console.error('Error checking duplicates:', e);
+                return { hasDuplicates: false, count: 0 };
+            }
+        }
+
+        function confirmImport() {
+            try {
+                if (!pendingImportData || pendingImportData.length === 0) {
+                    alert('❌ No hay datos para importar');
+                    return;
+                }
+
+                console.log('💾 Iniciando importación de', pendingImportData.length, 'registros...');
+
+                // Crear backup antes de importar
+                var backup = {
+                    fecha: new Date().toISOString(),
+                    ventas_previas: sales.length,
+                    ventas_backup: [...sales]
+                };
+                localStorage.setItem('salesBackup_' + Date.now(), JSON.stringify(backup));
+
+                // Filtrar duplicados
+                var newSales = [];
+                var duplicatesSkipped = 0;
+
+                pendingImportData.forEach(function(newSale) {
+                    var isDuplicate = sales.some(function(existingSale) {
+                        return existingSale.fecha === newSale.fecha &&
+                               existingSale.producto === newSale.producto &&
+                               existingSale.cliente === newSale.cliente &&
+                               existingSale.cantidad === newSale.cantidad &&
+                               existingSale.precio === newSale.precio;
+                    });
+                    
+                    if (!isDuplicate) {
+                        newSales.push(newSale);
+                    } else {
+                        duplicatesSkipped++;
+                    }
+                });
+
+                // Añadir nuevas ventas
+                sales = sales.concat(newSales);
+
+                // Guardar en localStorage
+                localStorage.setItem('salesData', JSON.stringify(sales));
+
+                // Actualizar interfaz
+                loadSales();
+                updateSystemInfo();
+
+                // Cerrar modal
+                closeImportModal();
+
+                // Mostrar resultado
+                var message = '✅ Importación completada exitosamente!\n\n';
+                message += '📊 Registros importados: ' + newSales.length + '\n';
+                if (duplicatesSkipped > 0) {
+                    message += '🔄 Duplicados omitidos: ' + duplicatesSkipped + '\n';
+                }
+                message += '💾 Total de ventas en sistema: ' + sales.length + '\n';
+                message += '💰 Se ha creado un backup automático por seguridad.';
+
+                alert(message);
+
+                console.log('✅ Importación completada:', newSales.length, 'nuevos registros,', duplicatesSkipped, 'duplicados omitidos');
+
+            } catch(e) {
+                console.error('❌ Error en importación:', e);
+                alert('❌ Error durante la importación: ' + e.message);
+            }
+        }
+
+        function closeImportModal() {
+            try {
+                document.getElementById('import-modal').style.display = 'none';
+                document.getElementById('csv-file-input').value = ''; // Reset file input
+                pendingImportData = null;
+                console.log('🚪 Modal de importación cerrado');
+            } catch(e) {
+                console.error('Error cerrando modal:', e);
+            }
+        }
+
+        // ========================================
+        // FUNCIONES EXISTENTES
+        // ========================================
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            var modal = document.getElementById('import-modal');
+            if (event.target === modal) {
+                closeImportModal();
+            }
+        };
+
+        function downloadCSV(content, filename) {
+            try {
+                var blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                link.click();
+                URL.revokeObjectURL(url);
+            } catch(e) {
+                console.error('Error downloading CSV:', e);
+                alert('❌ Error al descargar archivo: ' + e.message);
+            }
+        }
+
+        function initApp() {
+            try {
+                console.log('🚀 Iniciando módulo de configuración...');
+                
+                // Inicializar navegación
+                updateDateTime();
+                setActiveNavigation();
+                setInterval(updateDateTime, 60000);
+                
+                // Cargar datos
+                loadProducts();
+                loadClients();
+                loadSales();
+                
+                // Actualizar interfaz
+                updateSystemInfo();
+                updateProductsStatus();
+                updateClientsStatus();
+                
+                console.log('✅ Módulo de configuración iniciado correctamente');
+                console.log('📦 Productos:', products.length);
+                console.log('👥 Clientes:', clients.length);
+                console.log('💰 Ventas:', sales.length);
+            } catch(e) {
+                console.error('Error initializing app:', e);
+                alert('❌ Error al inicializar: ' + e.message);
+            }
+        }
+
+        // Inicializar cuando el DOM esté listo
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Ventas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* NAVEGACIÓN UNIFICADA */
+        .nav-active {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            color: white !important;
+        }
+        .nav-active span {
+            color: white !important;
+        }
+        .nav-active i {
+            color: white !important;
+        }
+        .nav-link:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .mobile-menu {
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        .mobile-menu.active {
+            transform: translateY(0);
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* NUEVA CONFIGURACIÓN PARA 7 KPIs MÁS ESTRECHOS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1400px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-card.revenue {
+            border-left-color: #10b981;
+        }
+
+        .metric-card.sales {
+            border-left-color: #3b82f6;
+        }
+
+        .metric-card.avg-transaction {
+            border-left-color: #8b5cf6;
+        }
+
+        .metric-card.products-sold {
+            border-left-color: #f59e0b;
+        }
+
+        .metric-card.avg-product {
+            border-left-color: #ef4444;
+        }
+
+        .metric-card.active-products {
+            border-left-color: #06b6d4;
+        }
+
+        .metric-card.active-clients {
+            border-left-color: #84cc16;
+        }
+
+        .metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-icon.revenue {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .metric-icon.sales {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .metric-icon.avg-transaction {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+        }
+
+        .metric-icon.products-sold {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .metric-icon.avg-product {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .metric-icon.active-products {
+            background: rgba(6, 182, 212, 0.1);
+            color: #06b6d4;
+        }
+
+        .metric-icon.active-clients {
+            background: rgba(132, 204, 22, 0.1);
+            color: #84cc16;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+            line-height: 1.2;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #059669;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-subtitle {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-container.small {
+            height: 250px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .simple-table th {
+            background: #f9fafb;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        .simple-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f3f4f6;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .simple-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 { background: #fbbf24; }
+        .rank-2 { background: #9ca3af; }
+        .rank-3 { background: #d97706; }
+        .rank-default { background: #6b7280; }
+
+        .top-table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .amount-cell {
+            font-weight: 600;
+            color: #059669;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: auto auto auto auto 1fr;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .filter-input {
+            padding: 0.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #2563eb;
+        }
+
+        .filter-btn.clear {
+            background: #6b7280;
+        }
+
+        .filter-btn.clear:hover {
+            background: #4b5563;
+        }
+
+        .active-filter-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .data-status {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .filter-group {
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- NAVEGACIÓN UNIFICADA -->
+    <header class="bg-white shadow-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Logo y título -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold">📈</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Sistema de Ventas</h1>
+                        <p class="text-xs text-gray-500" id="page-subtitle">Dashboard</p>
+                    </div>
+                </div>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden md:flex items-center space-x-1">
+                    <a href="menu-principal.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="inicio">
+                        <span>🏠</span>
+                        <span>Inicio</span>
+                    </a>
+                    
+                    <a href="ventas_fase1.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="ventas">
+                        <span>🛒</span>
+                        <span>Ventas</span>
+                    </a>
+
+                    <a href="dashboard.html" 
+                       class="nav-link nav-active px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="dashboard">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <a href="configuracion.html" 
+                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-2"
+                       data-page="configuracion">
+                        <span>⚙️</span>
+                        <span>Configuración</span>
+                    </a>
+                </nav>
+
+                <!-- Información usuario -->
+                <div class="flex items-center space-x-4">
+                    <!-- Fecha y hora -->
+                    <div class="hidden sm:block text-right">
+                        <p class="text-xs font-medium text-gray-600" id="current-date">--</p>
+                        <p class="text-xs text-gray-400" id="current-time">--</p>
+                    </div>
+
+                    <!-- Usuario -->
+                    <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                        <span class="text-gray-600">👤</span>
+                    </div>
+
+                    <!-- Botón menú móvil -->
+                    <button class="md:hidden p-2 rounded-lg hover:bg-gray-100" onclick="toggleMobileMenu()">
+                        <span class="text-gray-600">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú móvil -->
+        <div id="mobile-menu" class="mobile-menu md:hidden bg-white border-t border-gray-200">
+            <nav class="px-4 py-4 space-y-2">
+                <a href="menu-principal.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="inicio">
+                    <span>🏠</span>
+                    <span>Inicio</span>
+                </a>
+                
+                <a href="ventas_fase1.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="ventas">
+                    <span>🛒</span>
+                    <span>Registro de Ventas</span>
+                </a>
+
+                <a href="dashboard.html" 
+                   class="nav-link nav-active block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="dashboard">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+                
+                <a href="configuracion.html" 
+                   class="nav-link block px-4 py-3 rounded-lg text-sm font-medium text-gray-700 flex items-center space-x-3"
+                   data-page="configuracion">
+                    <span>⚙️</span>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Header original del módulo -->
+    <div class="header">
+        <h1>📊 Dashboard del Sistema</h1>
+        <p>Análisis en tiempo real y métricas de tu negocio</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="dashboard-container">
+        
+        <!-- Control de actualización -->
+        <div class="data-status" id="data-status">
+            📡 Cargando datos del sistema...
+        </div>
+
+        <!-- Filtros de fecha -->
+        <div class="filter-section">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label" for="date-from">📅 Desde:</label>
+                    <input type="date" id="date-from" class="filter-input">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label" for="date-to">📅 Hasta:</label>
+                    <input type="date" id="date-to" class="filter-input">
+                </div>
+                
+                <div class="filter-group">
+                    <label class="filter-label">Período rápido:</label>
+                    <select id="quick-filter" class="filter-input" onchange="applyQuickFilter()">
+                        <option value="">Seleccionar...</option>
+                        <option value="all">Todos</option>
+                        <option value="today">Hoy</option>
+                        <option value="yesterday">Ayer</option>
+                        <option value="last7days">Últimos 7 días</option>
+                        <option value="last30days">Últimos 30 días</option>
+                        <option value="thisMonth">Este mes</option>
+                        <option value="lastMonth">Mes anterior</option>
+                        <option value="thisYear">Este año</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <button class="filter-btn" onclick="applyDateFilter()">🔍 Filtrar</button>
+                </div>
+                
+                <div class="filter-group">
+                    <button class="filter-btn clear" onclick="clearDateFilter()">❌ Limpiar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de filtro activo -->
+        <div id="active-filter-info" class="active-filter-info" style="display: none;">
+            📊 Mostrando datos filtrados
+        </div>
+        
+        <button class="refresh-btn" onclick="refreshDashboard()">
+            🔄 Actualizar Dashboard
+        </button>
+
+        <!-- NUEVAS MÉTRICAS PRINCIPALES - 7 KPIs -->
+        <div class="metrics-grid">
+            <!-- 1. Ingresos acumulados -->
+            <div class="metric-card revenue">
+                <div class="metric-icon revenue">💰</div>
+                <div class="metric-value" id="total-revenue">€0</div>
+                <div class="metric-label">Ingresos Acumulados</div>
+                <div class="metric-change">
+                    <span>📈 Total</span>
+                </div>
+            </div>
+
+            <!-- 2. Transacciones realizadas -->
+            <div class="metric-card sales">
+                <div class="metric-icon sales">🛒</div>
+                <div class="metric-value" id="total-sales">0</div>
+                <div class="metric-label">Transacciones Realizadas</div>
+                <div class="metric-change">
+                    <span>📈 Ventas</span>
+                </div>
+            </div>
+
+            <!-- 3. Promedio de Ingresos por transacción -->
+            <div class="metric-card avg-transaction">
+                <div class="metric-icon avg-transaction">📊</div>
+                <div class="metric-value" id="avg-per-transaction">€0</div>
+                <div class="metric-label">Promedio por Transacción</div>
+                <div class="metric-change">
+                    <span>📈 Ingresos/Ventas</span>
+                </div>
+            </div>
+
+            <!-- 4. Productos vendidos -->
+            <div class="metric-card products-sold">
+                <div class="metric-icon products-sold">📦</div>
+                <div class="metric-value" id="products-sold">0</div>
+                <div class="metric-label">Productos Vendidos</div>
+                <div class="metric-change">
+                    <span>📈 Unidades</span>
+                </div>
+            </div>
+
+            <!-- 5. Promedio de ingresos por producto -->
+            <div class="metric-card avg-product">
+                <div class="metric-icon avg-product">💎</div>
+                <div class="metric-value" id="avg-per-product">€0</div>
+                <div class="metric-label">Promedio por Producto</div>
+                <div class="metric-change">
+                    <span>📈 Ingresos/Productos</span>
+                </div>
+            </div>
+
+            <!-- 6. Productos activos -->
+            <div class="metric-card active-products">
+                <div class="metric-icon active-products">🏪</div>
+                <div class="metric-value" id="active-products">0</div>
+                <div class="metric-label">Productos Activos</div>
+                <div class="metric-change">
+                    <span>📈 Con ventas</span>
+                </div>
+            </div>
+
+            <!-- 7. Clientes activos -->
+            <div class="metric-card active-clients">
+                <div class="metric-icon active-clients">👥</div>
+                <div class="metric-value" id="active-clients">0</div>
+                <div class="metric-label">Clientes Activos</div>
+                <div class="metric-change">
+                    <span>📈 Con compras</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos y tablas principales -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Ventas por Día (Últimos 7 días)</div>
+                    <div class="chart-subtitle">Tendencia de ventas diarias</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">🏆 Top 10 Productos</div>
+                    <div class="chart-subtitle">Por volumen de ventas</div>
+                </div>
+                <div class="top-table-container">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Producto</th>
+                                <th>Unidades</th>
+                                <th>Ingresos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-products-table">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: #9ca3af;">Cargando datos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segunda fila de tablas -->
+        <div class="charts-grid">
+            <div class="table-card">
+                <div class="chart-header">
+                    <div class="chart-title">🥇 Top 10 Clientes</div>
+                    <div class="chart-subtitle">Por valor de compras</div>
+                </div>
+                <div class="top-table-container">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Cliente</th>
+                                <th>Compras</th>
+                                <th>Total Gastado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-clients-table">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: #9ca3af;">Cargando datos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="chart-header">
+                    <div class="chart-title">📋 Últimas Ventas</div>
+                    <div class="chart-subtitle">Transacciones recientes</div>
+                </div>
+                <div style="max-height: 300px; overflow-y: auto;">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Producto</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-sales-table">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: #9ca3af;">Cargando datos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('📊 Iniciando Dashboard Integrado...');
+        
+        // Variables globales
+        var dashboardData = {
+            sales: [],
+            filteredSales: [],
+            products: [],
+            clients: [],
+            metrics: {
+                totalRevenue: 0,
+                totalSales: 0,
+                avgPerTransaction: 0,
+                productsSold: 0,
+                avgPerProduct: 0,
+                activeProducts: 0,
+                activeClients: 0
+            },
+            dateFilter: {
+                from: null,
+                to: null,
+                active: false
+            }
+        };
+
+        var charts = {};
+
+        // ========================================
+        // NAVEGACIÓN UNIFICADA
+        // ========================================
+
+        function updateDateTime() {
+            try {
+                var now = new Date();
+                var dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+                var timeOptions = { hour: '2-digit', minute: '2-digit' };
+
+                var dateElement = document.getElementById('current-date');
+                var timeElement = document.getElementById('current-time');
+                
+                if (dateElement) {
+                    dateElement.textContent = now.toLocaleDateString('es-ES', dateOptions);
+                }
+                
+                if (timeElement) {
+                    timeElement.textContent = now.toLocaleTimeString('es-ES', timeOptions);
+                }
+            } catch(e) {
+                console.error('Error updating date/time:', e);
+            }
+        }
+
+        function setActiveNavigation() {
+            try {
+                var currentPage = window.location.pathname.split('/').pop();
+                var pageMap = {
+                    'menu-principal.html': 'inicio',
+                    'ventas_fase1.html': 'ventas',
+                    'configuracion.html': 'configuracion',
+                    'dashboard.html': 'dashboard'
+                };
+                
+                var activePage = pageMap[currentPage] || 'dashboard';
+                
+                var navLinks = document.querySelectorAll('[data-page]');
+                navLinks.forEach(function(link) {
+                    link.classList.remove('nav-active');
+                });
+                
+                var activeLinks = document.querySelectorAll('[data-page="' + activePage + '"]');
+                activeLinks.forEach(function(link) {
+                    link.classList.add('nav-active');
+                });
+            } catch(e) {
+                console.error('Error setting active navigation:', e);
+            }
+        }
+
+        function toggleMobileMenu() {
+            try {
+                var mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu) {
+                    mobileMenu.classList.toggle('active');
+                }
+            } catch(e) {
+                console.error('Error toggling mobile menu:', e);
+            }
+        }
+
+        // ========================================
+        // CARGA DE DATOS DEL SISTEMA
+        // ========================================
+
+        function loadDashboardData() {
+            try {
+                console.log('📡 Cargando datos del sistema principal...');
+                
+                // Cargar ventas del sistema
+                var salesData = localStorage.getItem('salesData');
+                if (salesData) {
+                    dashboardData.sales = JSON.parse(salesData);
+                    console.log('✅ Ventas cargadas del sistema:', dashboardData.sales.length);
+                } else {
+                    dashboardData.sales = [];
+                    console.log('⚠️ No hay datos de ventas en el sistema');
+                }
+
+                // Cargar productos del sistema
+                var productsData = localStorage.getItem('d_productos');
+                if (productsData) {
+                    dashboardData.products = JSON.parse(productsData);
+                    console.log('✅ Productos cargados del sistema:', dashboardData.products.length);
+                } else {
+                    dashboardData.products = [];
+                    console.log('⚠️ No hay datos de productos en el sistema');
+                }
+
+                // Cargar clientes del sistema
+                var clientsData = localStorage.getItem('d_clientes');
+                if (clientsData) {
+                    dashboardData.clients = JSON.parse(clientsData);
+                    console.log('✅ Clientes cargados del sistema:', dashboardData.clients.length);
+                } else {
+                    dashboardData.clients = [];
+                    console.log('⚠️ No hay datos de clientes en el sistema');
+                }
+
+                calculateMetrics();
+                applyCurrentFilter();
+                updateStatusMessage();
+                
+            } catch(e) {
+                console.error('❌ Error cargando datos del sistema:', e);
+                updateStatusMessage('Error al conectar con el sistema principal');
+            }
+        }
+
+        function calculateMetrics() {
+            try {
+                console.log('🧮 Calculando métricas del sistema...');
+                
+                var salesData = dashboardData.dateFilter.active ? dashboardData.filteredSales : dashboardData.sales;
+                
+                // 1. Ingresos acumulados
+                dashboardData.metrics.totalRevenue = salesData.reduce(function(sum, sale) {
+                    return sum + (sale.total || 0);
+                }, 0);
+
+                // 2. Transacciones realizadas
+                dashboardData.metrics.totalSales = salesData.length;
+
+                // 3. Promedio de Ingresos por transacción (Ingresos/Transacciones)
+                dashboardData.metrics.avgPerTransaction = dashboardData.metrics.totalSales > 0 ? 
+                    dashboardData.metrics.totalRevenue / dashboardData.metrics.totalSales : 0;
+
+                // 4. Productos vendidos (total de unidades)
+                dashboardData.metrics.productsSold = salesData.reduce(function(sum, sale) {
+                    return sum + (sale.cantidad || 1);
+                }, 0);
+
+                // 5. Promedio de ingresos por producto (Ingresos/Productos vendidos)
+                dashboardData.metrics.avgPerProduct = dashboardData.metrics.productsSold > 0 ? 
+                    dashboardData.metrics.totalRevenue / dashboardData.metrics.productsSold : 0;
+
+                // 6. Productos activos (únicos vendidos en el período)
+                var activeProducts = new Set();
+                salesData.forEach(function(sale) {
+                    if (sale.producto) {
+                        activeProducts.add(sale.producto);
+                    }
+                });
+                dashboardData.metrics.activeProducts = activeProducts.size;
+
+                // 7. Clientes activos (únicos con transacciones)
+                var activeClients = new Set();
+                salesData.forEach(function(sale) {
+                    if (sale.cliente) {
+                        activeClients.add(sale.cliente);
+                    }
+                });
+                dashboardData.metrics.activeClients = activeClients.size;
+
+                console.log('✅ Métricas calculadas:', dashboardData.metrics);
+                
+            } catch(e) {
+                console.error('❌ Error calculando métricas:', e);
+            }
+        }
+
+        function updateStatusMessage(message) {
+            var statusElement = document.getElementById('data-status');
+            if (message) {
+                statusElement.innerHTML = '❌ ' + message;
+                statusElement.style.background = '#fee2e2';
+                statusElement.style.borderColor = '#fca5a5';
+                statusElement.style.color = '#dc2626';
+            } else {
+                statusElement.innerHTML = '✅ Conectado al sistema: ' + dashboardData.sales.length + ' ventas, ' + 
+                                        dashboardData.products.length + ' productos, ' + 
+                                        dashboardData.clients.length + ' clientes';
+                statusElement.style.background = '#dcfce7';
+                statusElement.style.borderColor = '#86efac';
+                statusElement.style.color = '#166534';
+            }
+        }
+
+        function updateMetricsDisplay() {
+            try {
+                console.log('📊 Actualizando métricas en pantalla...');
+                
+                // 1. Ingresos acumulados
+                document.getElementById('total-revenue').textContent = 
+                    '€' + dashboardData.metrics.totalRevenue.toLocaleString('es-ES', {minimumFractionDigits: 2});
+                
+                // 2. Transacciones realizadas
+                document.getElementById('total-sales').textContent = 
+                    dashboardData.metrics.totalSales.toLocaleString('es-ES');
+                
+                // 3. Promedio por transacción
+                document.getElementById('avg-per-transaction').textContent = 
+                    '€' + dashboardData.metrics.avgPerTransaction.toLocaleString('es-ES', {minimumFractionDigits: 2});
+                
+                // 4. Productos vendidos
+                document.getElementById('products-sold').textContent = 
+                    dashboardData.metrics.productsSold.toLocaleString('es-ES');
+                
+                // 5. Promedio por producto
+                document.getElementById('avg-per-product').textContent = 
+                    '€' + dashboardData.metrics.avgPerProduct.toLocaleString('es-ES', {minimumFractionDigits: 2});
+                
+                // 6. Productos activos
+                document.getElementById('active-products').textContent = 
+                    dashboardData.metrics.activeProducts.toLocaleString('es-ES');
+                
+                // 7. Clientes activos
+                document.getElementById('active-clients').textContent = 
+                    dashboardData.metrics.activeClients.toLocaleString('es-ES');
+                
+            } catch(e) {
+                console.error('❌ Error actualizando métricas:', e);
+            }
+        }
+
+        // ========================================
+        // SISTEMA DE FILTROS
+        // ========================================
+
+        function applyQuickFilter() {
+            try {
+                var quickFilter = document.getElementById('quick-filter').value;
+                if (!quickFilter) return;
+
+                // Opción "Todos" - limpiar filtro
+                if (quickFilter === 'all') {
+                    clearDateFilter();
+                    return;
+                }
+
+                var today = new Date();
+                var fromDate, toDate;
+
+                switch(quickFilter) {
+                    case 'today':
+                        fromDate = toDate = new Date(today);
+                        break;
+                    case 'yesterday':
+                        fromDate = toDate = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+                        break;
+                    case 'last7days':
+                        fromDate = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        toDate = new Date(today);
+                        break;
+                    case 'last30days':
+                        fromDate = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        toDate = new Date(today);
+                        break;
+                    case 'thisMonth':
+                        fromDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                        toDate = new Date(today);
+                        break;
+                    case 'lastMonth':
+                        fromDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                        toDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                        break;
+                    case 'thisYear':
+                        fromDate = new Date(today.getFullYear(), 0, 1);
+                        toDate = new Date(today);
+                        break;
+                }
+
+                document.getElementById('date-from').value = fromDate.toISOString().split('T')[0];
+                document.getElementById('date-to').value = toDate.toISOString().split('T')[0];
+                applyDateFilter();
+
+            } catch(e) {
+                console.error('❌ Error en filtro rápido:', e);
+            }
+        }
+
+        function applyDateFilter() {
+            try {
+                var fromInput = document.getElementById('date-from').value;
+                var toInput = document.getElementById('date-to').value;
+
+                if (!fromInput && !toInput) {
+                    alert('Por favor selecciona al menos una fecha');
+                    return;
+                }
+
+                if (!fromInput) {
+                    var oldestDate = dashboardData.sales.reduce(function(oldest, sale) {
+                        if (!oldest || (sale.fecha && sale.fecha < oldest)) {
+                            return sale.fecha;
+                        }
+                        return oldest;
+                    }, null);
+                    fromInput = oldestDate || new Date().toISOString().split('T')[0];
+                }
+
+                if (!toInput) {
+                    toInput = new Date().toISOString().split('T')[0];
+                }
+
+                dashboardData.dateFilter.from = fromInput;
+                dashboardData.dateFilter.to = toInput;
+                dashboardData.dateFilter.active = true;
+
+                console.log('🔍 Aplicando filtro:', fromInput, 'a', toInput);
+
+                dashboardData.filteredSales = dashboardData.sales.filter(function(sale) {
+                    if (!sale.fecha) return false;
+                    return sale.fecha >= fromInput && sale.fecha <= toInput;
+                });
+
+                console.log('📊 Ventas filtradas:', dashboardData.filteredSales.length, 'de', dashboardData.sales.length);
+
+                updateActiveFilterInfo();
+                calculateMetrics();
+                updateMetricsDisplay();
+                createSalesChart();
+                createTopProductsTable();
+                createTopClientsTable();
+                updateRecentSalesTable();
+
+                document.getElementById('quick-filter').value = '';
+
+            } catch(e) {
+                console.error('❌ Error aplicando filtro:', e);
+                alert('❌ Error al aplicar el filtro: ' + e.message);
+            }
+        }
+
+        function clearDateFilter() {
+            try {
+                console.log('🧹 Limpiando filtro...');
+
+                dashboardData.dateFilter.from = null;
+                dashboardData.dateFilter.to = null;
+                dashboardData.dateFilter.active = false;
+                dashboardData.filteredSales = [];
+
+                document.getElementById('date-from').value = '';
+                document.getElementById('date-to').value = '';
+                document.getElementById('quick-filter').value = '';
+                document.getElementById('active-filter-info').style.display = 'none';
+
+                calculateMetrics();
+                updateMetricsDisplay();
+                createSalesChart();
+                createTopProductsTable();
+                createTopClientsTable();
+                updateRecentSalesTable();
+
+            } catch(e) {
+                console.error('❌ Error limpiando filtro:', e);
+            }
+        }
+
+        function applyCurrentFilter() {
+            if (dashboardData.dateFilter.active && dashboardData.dateFilter.from && dashboardData.dateFilter.to) {
+                dashboardData.filteredSales = dashboardData.sales.filter(function(sale) {
+                    if (!sale.fecha) return false;
+                    return sale.fecha >= dashboardData.dateFilter.from && sale.fecha <= dashboardData.dateFilter.to;
+                });
+                updateActiveFilterInfo();
+            }
+        }
+
+        function updateActiveFilterInfo() {
+            try {
+                var infoElement = document.getElementById('active-filter-info');
+                
+                if (dashboardData.dateFilter.active) {
+                    var fromDate = new Date(dashboardData.dateFilter.from + 'T00:00:00').toLocaleDateString('es-ES');
+                    var toDate = new Date(dashboardData.dateFilter.to + 'T00:00:00').toLocaleDateString('es-ES');
+                    
+                    infoElement.innerHTML = '📊 Mostrando datos del ' + fromDate + ' al ' + toDate + 
+                                          ' (' + dashboardData.filteredSales.length + ' ventas de ' + dashboardData.sales.length + ' totales)';
+                    infoElement.style.display = 'block';
+                } else {
+                    infoElement.style.display = 'none';
+                }
+            } catch(e) {
+                console.error('Error actualizando info de filtro:', e);
+            }
+        }
+
+        // ========================================
+        // GRÁFICOS Y TABLAS
+        // ========================================
+
+        function createSalesChart() {
+            try {
+                console.log('📈 Creando gráfico de ventas...');
+                
+                var ctx = document.getElementById('salesChart').getContext('2d');
+                var salesData = dashboardData.dateFilter.active ? dashboardData.filteredSales : dashboardData.sales;
+                
+                var last7Days = [];
+                var salesByDay = {};
+                
+                for (var i = 6; i >= 0; i--) {
+                    var date = new Date();
+                    date.setDate(date.getDate() - i);
+                    var dateStr = date.toISOString().split('T')[0];
+                    last7Days.push(dateStr);
+                    salesByDay[dateStr] = 0;
+                }
+
+                salesData.forEach(function(sale) {
+                    if (sale.fecha && salesByDay.hasOwnProperty(sale.fecha)) {
+                        salesByDay[sale.fecha] += sale.total || 0;
+                    }
+                });
+
+                var labels = last7Days.map(function(date) {
+                    return new Date(date + 'T00:00:00').toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric'});
+                });
+                
+                var data = last7Days.map(function(date) {
+                    return salesByDay[date];
+                });
+
+                if (charts.salesChart) {
+                    charts.salesChart.destroy();
+                }
+
+                charts.salesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Ventas (€)',
+                            data: data,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return '€' + value.toLocaleString('es-ES');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+            } catch(e) {
+                console.error('❌ Error creando gráfico:', e);
+            }
+        }
+
+        function createTopProductsTable() {
+            try {
+                var tbody = document.getElementById('top-products-table');
+                var salesData = dashboardData.dateFilter.active ? dashboardData.filteredSales : dashboardData.sales;
+                
+                if (salesData.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No hay datos de ventas</td></tr>';
+                    return;
+                }
+
+                var productStats = {};
+                
+                salesData.forEach(function(sale) {
+                    if (sale.producto) {
+                        if (!productStats[sale.producto]) {
+                            productStats[sale.producto] = {
+                                name: sale.producto,
+                                units: 0,
+                                revenue: 0
+                            };
+                        }
+                        productStats[sale.producto].units += sale.cantidad || 1;
+                        productStats[sale.producto].revenue += sale.total || 0;
+                    }
+                });
+
+                var sortedProducts = Object.values(productStats)
+                    .sort(function(a, b) { return b.revenue - a.revenue; })
+                    .slice(0, 10);
+
+                if (sortedProducts.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No hay productos con ventas</td></tr>';
+                    return;
+                }
+
+                var tableHTML = '';
+                sortedProducts.forEach(function(product, index) {
+                    var rank = index + 1;
+                    var rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-default';
+                    
+                    tableHTML += '<tr>';
+                    tableHTML += '<td><span class="rank-badge ' + rankClass + '">' + rank + '</span></td>';
+                    tableHTML += '<td><strong>' + product.name + '</strong></td>';
+                    tableHTML += '<td>' + product.units.toLocaleString('es-ES') + '</td>';
+                    tableHTML += '<td class="amount-cell">€' + product.revenue.toLocaleString('es-ES', {minimumFractionDigits: 2}) + '</td>';
+                    tableHTML += '</tr>';
+                });
+
+                tbody.innerHTML = tableHTML;
+                
+            } catch(e) {
+                console.error('❌ Error creando tabla de productos:', e);
+            }
+        }
+
+        function createTopClientsTable() {
+            try {
+                var tbody = document.getElementById('top-clients-table');
+                var salesData = dashboardData.dateFilter.active ? dashboardData.filteredSales : dashboardData.sales;
+                
+                if (salesData.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No hay datos de ventas</td></tr>';
+                    return;
+                }
+
+                var clientStats = {};
+                
+                salesData.forEach(function(sale) {
+                    if (sale.cliente) {
+                        if (!clientStats[sale.cliente]) {
+                            clientStats[sale.cliente] = {
+                                name: sale.cliente,
+                                purchases: 0,
+                                totalSpent: 0
+                            };
+                        }
+                        clientStats[sale.cliente].purchases += 1;
+                        clientStats[sale.cliente].totalSpent += sale.total || 0;
+                    }
+                });
+
+                var sortedClients = Object.values(clientStats)
+                    .sort(function(a, b) { return b.totalSpent - a.totalSpent; })
+                    .slice(0, 10);
+
+                if (sortedClients.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No hay clientes con compras</td></tr>';
+                    return;
+                }
+
+                var tableHTML = '';
+                sortedClients.forEach(function(client, index) {
+                    var rank = index + 1;
+                    var rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-default';
+                    
+                    tableHTML += '<tr>';
+                    tableHTML += '<td><span class="rank-badge ' + rankClass + '">' + rank + '</span></td>';
+                    tableHTML += '<td><strong>' + client.name + '</strong></td>';
+                    tableHTML += '<td>' + client.purchases.toLocaleString('es-ES') + '</td>';
+                    tableHTML += '<td class="amount-cell">€' + client.totalSpent.toLocaleString('es-ES', {minimumFractionDigits: 2}) + '</td>';
+                    tableHTML += '</tr>';
+                });
+
+                tbody.innerHTML = tableHTML;
+                
+            } catch(e) {
+                console.error('❌ Error creando tabla de clientes:', e);
+            }
+        }
+
+        function updateRecentSalesTable() {
+            try {
+                var tbody = document.getElementById('recent-sales-table');
+                var salesData = dashboardData.dateFilter.active ? dashboardData.filteredSales : dashboardData.sales;
+                
+                if (salesData.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #9ca3af;">No hay ventas registradas</td></tr>';
+                    return;
+                }
+
+                var recentSales = salesData.slice(0, 5);
+                var tableHTML = '';
+
+                recentSales.forEach(function(sale) {
+                    var fecha = sale.fecha ? new Date(sale.fecha + 'T00:00:00').toLocaleDateString('es-ES') : '--';
+                    var cliente = sale.cliente || '--';
+                    var producto = sale.producto || '--';
+                    var total = sale.total ? '€' + sale.total.toFixed(2) : '€0.00';
+
+                    tableHTML += '<tr>';
+                    tableHTML += '<td>' + fecha + '</td>';
+                    tableHTML += '<td>' + cliente + '</td>';
+                    tableHTML += '<td>' + producto + '</td>';
+                    tableHTML += '<td><strong>' + total + '</strong></td>';
+                    tableHTML += '</tr>';
+                });
+
+                tbody.innerHTML = tableHTML;
+                
+            } catch(e) {
+                console.error('❌ Error actualizando tabla:', e);
+            }
+        }
+
+        // ========================================
+        // FUNCIONES PRINCIPALES
+        // ========================================
+
+        function refreshDashboard() {
+            try {
+                console.log('🔄 Refrescando dashboard integrado...');
+                
+                loadDashboardData();
+                updateMetricsDisplay();
+                createSalesChart();
+                createTopProductsTable();
+                createTopClientsTable();
+                updateRecentSalesTable();
+                
+                console.log('✅ Dashboard actualizado desde el sistema principal');
+                
+            } catch(e) {
+                console.error('❌ Error refrescando dashboard:', e);
+                alert('❌ Error al actualizar el dashboard: ' + e.message);
+            }
+        }
+
+        function initDashboard() {
+            try {
+                console.log('🚀 Inicializando dashboard integrado...');
+                
+                // Navegación
+                updateDateTime();
+                setActiveNavigation();
+                setInterval(updateDateTime, 60000);
+                
+                // Establecer fecha máxima
+                var today = new Date().toISOString().split('T')[0];
+                document.getElementById('date-to').max = today;
+                document.getElementById('date-from').max = today;
+                
+                // Cargar y mostrar datos
+                refreshDashboard();
+                
+                // Auto-refresh cada 30 segundos para mantener sincronizado
+                setInterval(function() {
+                    console.log('🔄 Auto-sync con sistema principal...');
+                    refreshDashboard();
+                }, 30000);
+                
+                console.log('✅ Dashboard integrado inicializado');
+                
+            } catch(e) {
+                console.error('❌ Error inicializando dashboard:', e);
+                alert('❌ Error al inicializar el dashboard: ' + e.message);
+            }
+        }
+
+        // Inicializar
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDashboard);
+        } else {
+            initDashboard();
+        }
+
+        console.log('📊 Dashboard integrado al sistema principal cargado');
+    </script>
+
+</body>
+</html>
